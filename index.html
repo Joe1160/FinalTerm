@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1122962 FinalTerm 九路圍棋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main class="app">
+  <aside class="side">
+  <header><h1 id="title">1122962 FinalTerm</h1><p>九路圍棋</p></header>
+  <section class="players" aria-label="對局者">
+    <div class="player" id="p1"><b><i class="s1"></i><span id="n1">黑方</span></b><div class="lid" id="lid1"></div><div class="capn">提子 <span id="c1">0</span></div></div>
+    <div class="player" id="p2"><b><i class="s2"></i><span id="n2">白方</span></b><div class="lid" id="lid2"></div><div class="capn">提子 <span id="c2">0</span></div></div>
+  </section>
+  <section class="status" aria-live="polite"><p id="msg">準備開局</p><p id="sub"></p></section>
+  <section class="controls">
+    <div class="row" id="playRow">
+      <button id="bPass">虛手</button><button id="bUndo">悔棋</button><button id="bEst">形勢判斷</button>
+    </div>
+    <div class="row two" id="guessRow" hidden>
+      <button id="bOdd" class="main">猜單（1 顆）</button><button id="bEven" class="main">猜雙（2 顆）</button>
+    </div>
+    <div class="row two" id="scoreRow" hidden>
+      <button id="bConfirm" class="main">確認結果</button><button id="bResume">繼續下棋</button>
+    </div>
+    <div class="review" id="reviewRow" hidden>
+      <button id="bPrev" aria-label="上一手">◀</button><div class="rvbox"><span id="rvN" aria-hidden="true">0/0</span><input type="range" id="rv" min="0" value="0" aria-label="覆盤手數"></div><button id="bNext" aria-label="下一手">▶</button>
+    </div>
+    <div class="row"><button id="bResign">認輸</button><button id="bRules">規則</button><button id="bNew">新局</button></div>
+  </section>
+  <section class="opts">
+    <label><span>音樂</span><input type="range" id="vMusic" min="0" max="100" value="55"></label>
+    <label><span>音效</span><input type="range" id="vSfx" min="0" max="100" value="80"></label>
+    <div class="checks">
+      <label><input type="checkbox" id="oAtari" checked>叫吃提示</label>
+      <label><input type="checkbox" id="oNum">顯示手順</label>
+    </div>
+    <div class="views" role="group" aria-label="視角"><button data-view="tilt">立體</button><button data-view="top">俯視</button><button data-view="flat">平面</button></div>
+    <p id="vHint"></p>
+  </section>
+  </aside>
+  <div class="boardwrap" id="wrap" tabindex="0" role="application" aria-label="九路棋盤，方向鍵移動，Enter 落子"><canvas id="board"></canvas></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<dialog id="dNew">
+  <form method="dialog" id="fNew">
+    <h2 id="dTitle"></h2><p>九路圍棋。在竹林裡對弈，隨手數由清晨走到夜晚。</p>
+    <fieldset><legend>對手</legend><div class="seg">
+      <label><input type="radio" name="mode" value="ai" checked><span>電腦</span></label>
+      <label><input type="radio" name="mode" value="two"><span>雙人同機</span></label></div></fieldset>
+    <div id="aiOpts">
+    <fieldset><legend>電腦棋力</legend><div class="seg">
+      <label><input type="radio" name="lv" value="0"><span>入門</span></label>
+      <label><input type="radio" name="lv" value="1" checked><span>普通</span></label>
+      <label><input type="radio" name="lv" value="2"><span>進階</span></label></div></fieldset>
+    <fieldset><legend>你執</legend><div class="seg">
+      <label><input type="radio" name="col" value="1" checked><span>黑（先下）</span></label>
+      <label><input type="radio" name="col" value="2"><span>白（後下）</span></label>
+      <label><input type="radio" name="col" value="0"><span>猜先</span></label></div></fieldset>
+    </div>
+    <fieldset id="twoOpts" hidden><legend>決定先後</legend><div class="seg">
+      <label><input type="radio" name="tw" value="self" checked><span>自行決定</span></label>
+      <label><input type="radio" name="tw" value="guess"><span>猜先</span></label></div></fieldset>
+    <p id="ngHint" class="hint" hidden>猜先：一方抓一把白子握在手中，另一方放 1 顆黑子猜單、2 顆猜雙，猜對執黑先下。</p>
+    <fieldset><legend>貼目（補償白方後下）</legend><div class="seg">
+      <label><input type="radio" name="komi" value="5.5"><span>5.5</span></label>
+      <label><input type="radio" name="komi" value="6.5"><span>6.5</span></label>
+      <label><input type="radio" name="komi" value="7.5" checked><span>7.5</span></label></div></fieldset>
+    <div class="acts"><button type="button" id="bCancel" hidden>返回棋局</button><button class="main" value="go">開始對局</button></div>
+  </form>
+</dialog>
+
+<dialog id="dRules">
+  <h2>九路圍棋規則</h2>
+  <ol>
+    <li>黑先白後，輪流把棋子下在 9×9 的交叉點上，落子後不再移動。</li>
+    <li>可用「猜先」決定黑白：一方抓一把白子，另一方放 1 顆黑子猜單、2 顆猜雙，猜對執黑。</li>
+    <li>與棋子直線相鄰的空點稱為「氣」，相連的同色棋子共用氣。</li>
+    <li>一塊棋的氣全被堵住，就會被提離棋盤。</li>
+    <li>禁止自殺：落子後自己沒有氣、又提不到對方時，不能下。</li>
+    <li>打劫：不能下出先前出現過的相同盤面，必須先在別處下一手。</li>
+    <li>可以虛手（不下）。雙方連續虛手即終局，點選標記死子後數地。</li>
+    <li>採數子法：盤上活子加上圍住的空點，白方再加貼目，多者勝。</li>
+  </ol>
+  <p>鍵盤：方向鍵移動游標，Enter 落子。立體視角可拖曳旋轉、滾輪縮放。</p>
+  <form method="dialog" class="acts"><button class="main">知道了</button></form>
+</dialog>
+
+<dialog id="dEnd">
+  <h2 id="endT"></h2><p id="endP"></p><div id="endTable"></div>
+  <form method="dialog" class="acts"><button>覆盤</button><button class="main" id="bAgain" type="button">再來一局</button></form>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
