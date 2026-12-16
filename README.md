@@ -2,7 +2,7 @@
 
 以 HTML、CSS、JavaScript 製作的立體九路圍棋網頁遊戲，不需安裝或編譯，用瀏覽器開啟 `index.html` 即可。立體場景使用 [Three.js](https://threejs.org/)（MIT 授權，由 CDN 載入，需要網路）；無法載入時會自動改用平面棋盤。
 
-線上遊玩：`https://你的帳號.github.io/你的儲存庫名稱/`
+線上遊玩：https://joe1160.github.io/FinalTerm/
 
 ## 規則功能
 
