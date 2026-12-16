@@ -62,13 +62,3 @@
 - `script.js`：圍棋規則、電腦對手、聲音、動畫與立體場景
 
 三個檔案要放在同一個資料夾。
-
-## 程式結構（script.js 內）
-
-1. 圍棋規則：`groupOf`、`tryMove`、`scoreBoard`
-2. 電腦對手：`Sim`、`Mcts`、`ownership`
-3. 聲音：`Sound`
-4. 棋盤繪製與動畫：`resize`、`drawStone`、`frame`、`drawFx`
-   - 4b. 立體場景：`init3d`、`light3`、`camera3`、`draw3d`
-   - 4c. 猜先：`nigiri`、`handPose`、`ngStones`
-5. 對局流程與操作：`place`、`pass`、`next`、`finish`、`review`
