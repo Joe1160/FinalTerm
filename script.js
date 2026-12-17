@@ -4,6 +4,9 @@
 const STUDENT_ID = "1122962";
 document.title = STUDENT_ID + " FinalTerm 九路圍棋";
 
+/* 貼目：補償白方後下，固定 7.5 目（7 目補償 + 0.5 避免和棋） */
+const KOMI = 7.5;
+
 /* ============================================================
    1. 圍棋規則：0 空、1 黑、2 白；位置 p = y*9 + x
    ============================================================ */
@@ -983,7 +986,7 @@ async function nigiri() {
 /* ============================================================
    5. 對局流程
    ============================================================ */
-const G = {phase: "menu", hist: [], dead: new Set(), atari: [], score: null, mode: "ai", lv: 1, me: 1, komi: 7.5, busy: false, gen: 0, view: null};
+const G = {phase: "menu", hist: [], dead: new Set(), atari: [], score: null, mode: "ai", lv: 1, me: 1, komi: KOMI, busy: false, gen: 0, view: null};
 const blank = () => ({b: new Array(NN).fill(0), turn: 1, caps: [0, 0, 0], m: null, passes: 0});
 G.hist = [blank()];
 const cur = () => G.hist[G.hist.length - 1], cname = c => c === 1 ? "黑方" : "白方";
@@ -1021,7 +1024,7 @@ function prompt_() {
 
 function startGame() {
   const f = new FormData($("fNew"));
-  Object.assign(G, {mode: f.get("mode"), lv: +f.get("lv"), me: +f.get("col"), komi: +f.get("komi"), phase: "play", names: null, hist: [blank()], dead: new Set(), score: null, busy: false, view: null});
+  Object.assign(G, {mode: f.get("mode"), lv: +f.get("lv"), me: +f.get("col"), phase: "play", names: null, hist: [blank()], dead: new Set(), score: null, busy: false, view: null});
   G.gen++; drops.clear(); ghosts = []; rings = []; est = null; parts = parts.filter(p => p.k !== "petal");
   NG = null; syncLids();
   if (f.get(G.mode === "ai" ? "col" : "tw") === (G.mode === "ai" ? "0" : "guess")) { G.phase = "nigiri"; G.me = 1; nigiri(); return refresh(); }
@@ -1165,7 +1168,7 @@ $("bResign").onclick = e => {
   if (!armed) { b.textContent = "確定認輸？"; armed = setTimeout(() => { armed = 0; b.textContent = "認輸"; }, 2500); return; }
   clearTimeout(armed); armed = 0; b.textContent = "認輸"; finish(3 - cur().turn, `${cname(cur().turn)}認輸`);
 };
-$("bConfirm").onclick = () => { const r = G.score, w = r.black > r.white ? 1 : 2; finish(w, `${cname(w)}勝 ${Math.abs(r.black - r.white)} 子`, r); };
+$("bConfirm").onclick = () => { const r = G.score, w = r.black > r.white ? 1 : 2; finish(w, `${cname(w)}勝 ${Math.abs(r.black - r.white)} 目`, r); };
 $("bResume").onclick = () => { while (G.hist.length > 1 && cur().m === null) G.hist.pop(); if (aiTurn()) { const s = cur(); G.hist.push({b: s.b, turn: 3 - s.turn, caps: s.caps, m: null, passes: 0}); } G.phase = "play"; G.dead = new Set(); G.score = null; refresh(); prompt_(); };
 $("bPrev").onclick = () => review(+$("rv").value - 1); $("bNext").onclick = () => review(+$("rv").value + 1); $("rv").oninput = e => review(+e.target.value);
 const openNew = () => { $("bCancel").hidden = G.phase === "menu"; $("dNew").showModal(); };

@@ -70,10 +70,6 @@
       <label><input type="radio" name="tw" value="self" checked><span>自行決定</span></label>
       <label><input type="radio" name="tw" value="guess"><span>猜先</span></label></div></fieldset>
     <p id="ngHint" class="hint" hidden>猜先：一方抓一把白子握在手中，另一方放 1 顆黑子猜單、2 顆猜雙，猜對執黑先下。</p>
-    <fieldset><legend>貼目（補償白方後下）</legend><div class="seg">
-      <label><input type="radio" name="komi" value="5.5"><span>5.5</span></label>
-      <label><input type="radio" name="komi" value="6.5"><span>6.5</span></label>
-      <label><input type="radio" name="komi" value="7.5" checked><span>7.5</span></label></div></fieldset>
     <div class="acts"><button type="button" id="bCancel" hidden>返回棋局</button><button class="main" value="go">開始對局</button></div>
   </form>
 </dialog>
@@ -88,7 +84,7 @@
     <li>禁止自殺：落子後自己沒有氣、又提不到對方時，不能下。</li>
     <li>打劫：不能下出先前出現過的相同盤面，必須先在別處下一手。</li>
     <li>可以虛手（不下）。雙方連續虛手即終局，點選標記死子後數地。</li>
-    <li>採數子法：盤上活子加上圍住的空點，白方再加貼目，多者勝。</li>
+    <li>採數子法：盤上活子加上圍住的空點，白方後下，固定再加貼目 7.5 目，多者勝；0.5 是為了避免和棋。</li>
   </ol>
   <p>鍵盤：方向鍵移動游標，Enter 落子。立體視角可拖曳旋轉、滾輪縮放。</p>
   <form method="dialog" class="acts"><button class="main">知道了</button></form>
