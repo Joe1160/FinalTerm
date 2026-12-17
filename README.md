@@ -2,7 +2,7 @@
 
 以 HTML、CSS、JavaScript 製作的立體九路圍棋網頁遊戲，不需安裝或編譯，用瀏覽器開啟 `index.html` 即可。立體場景使用 [Three.js](https://threejs.org/)（MIT 授權，由 CDN 載入，需要網路）；無法載入時會自動改用平面棋盤。
 
-線上遊玩：`https://你的帳號.github.io/你的儲存庫名稱/`
+線上遊玩：https://joe1160.github.io/FinalTerm/
 
 ## 規則功能
 
@@ -54,21 +54,3 @@
 ## 操作
 
 滑鼠或觸控點選交叉點落子；鍵盤可用方向鍵移動、Enter 落子。
-
-## 檔案
-
-- `index.html`：頁面結構
-- `style.css`：版面與樣式
-- `script.js`：圍棋規則、電腦對手、聲音、動畫與立體場景
-
-三個檔案要放在同一個資料夾。
-
-## 程式結構（script.js 內）
-
-1. 圍棋規則：`groupOf`、`tryMove`、`scoreBoard`
-2. 電腦對手：`Sim`、`Mcts`、`ownership`
-3. 聲音：`Sound`
-4. 棋盤繪製與動畫：`resize`、`drawStone`、`frame`、`drawFx`
-   - 4b. 立體場景：`init3d`、`light3`、`camera3`、`draw3d`
-   - 4c. 猜先：`nigiri`、`handPose`、`ngStones`
-5. 對局流程與操作：`place`、`pass`、`next`、`finish`、`review`
